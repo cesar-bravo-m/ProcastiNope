@@ -2,15 +2,7 @@
 {
     partial class SettingsWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -21,11 +13,6 @@
         }
 
         #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             label1 = new Label();
@@ -38,6 +25,8 @@
             comboBox2 = new ComboBox();
             label5 = new Label();
             button2 = new Button();
+            button3 = new Button();
+            button4 = new Button();
             SuspendLayout();
             // 
             // label1
@@ -76,7 +65,7 @@
             // 
             // button1
             // 
-            button1.Location = new Point(530, 99);
+            button1.Location = new Point(530, 130);
             button1.Name = "button1";
             button1.Size = new Size(75, 23);
             button1.TabIndex = 4;
@@ -121,7 +110,7 @@
             // 
             // button2
             // 
-            button2.Location = new Point(449, 99);
+            button2.Location = new Point(449, 130);
             button2.Name = "button2";
             button2.Size = new Size(75, 23);
             button2.TabIndex = 5;
@@ -129,11 +118,33 @@
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
             // 
-            // Form2
+            // button3
+            // 
+            button3.Location = new Point(12, 130);
+            button3.Name = "button3";
+            button3.Size = new Size(120, 23);
+            button3.TabIndex = 6;
+            button3.Text = "View screenshots";
+            button3.UseVisualStyleBackColor = true;
+            button3.Click += button3_Click;
+            // 
+            // button4
+            // 
+            button4.Location = new Point(147, 130);
+            button4.Name = "button4";
+            button4.Size = new Size(80, 23);
+            button4.TabIndex = 7;
+            button4.Text = "Clear data";
+            button4.UseVisualStyleBackColor = true;
+            button4.Click += button4_Click;
+            // 
+            // SettingsWindow
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(610, 131);
+            ClientSize = new Size(610, 165);
+            Controls.Add(button4);
+            Controls.Add(button3);
             Controls.Add(label5);
             Controls.Add(comboBox2);
             Controls.Add(label3);
@@ -144,7 +155,7 @@
             Controls.Add(textBox1);
             Controls.Add(label2);
             Controls.Add(label1);
-            Name = "Form2";
+            Name = "SettingsWindow";
             Text = "Form2";
             Load += Form2_Load;
             ResumeLayout(false);
@@ -163,5 +174,7 @@
         private ComboBox comboBox2;
         private Label label5;
         private Button button2;
+        private Button button3;
+        private Button button4;
     }
 }

@@ -51,23 +51,7 @@ public partial class MainWindow : Form
         if (_storage == null) return;
         var path = _storage.GetPath("log.csv");
         var stats = ActivityLogAnalyzer.AnalyzeFromCsv(path);
-        var result = new StringBuilder();
-        result.AppendLine($"Last day: {stats.LastDayFocus*100:F2}%");
-        result.AppendLine($"Last week: {stats.LastWeekFocus*100:F2}%");
-        result.AppendLine($"Overall: {stats.LifeTimeFocus*100:F2}%");
-        if (stats.TopTimeWasters.Length > 0)
-        {
-            result.AppendLine($"Top time wasters: {string.Join(", ", stats.TopTimeWasters)}");
-        }
-        if (stats.TopProductivity.Length > 0)
-        {
-            result.AppendLine($"Top productivity apps: {string.Join(", ", stats.TopProductivity)}");
-        }
-        var tsFocus = TimeSpan.FromSeconds(stats.LastDayFocusTimeInSeconds);
-        result.AppendLine($"Focus time (past 24h): {tsFocus.Hours}h {tsFocus.Minutes}m");
-        var tsUnfocus = TimeSpan.FromSeconds(stats.LastDayUnfocusTimeInSeconds);
-        result.AppendLine($"Unfocus time (past 24h): {tsUnfocus.Hours}h {tsUnfocus.Minutes}m");
-        this.textBox1.Text = result.ToString();
+        productivityChart.UpdateStats(stats);
     }
     protected override void OnHandleCreated(EventArgs e)
     {
@@ -81,19 +65,17 @@ public partial class MainWindow : Form
     private async void Timer_Tick(object? sender, EventArgs e)
     {
         await TakeScreenshot();
-        ComputeStats();
         UpdateProductivityGrid();
     }
     private async Task TakeScreenshot()
     {
         if (_storage == null) return;
         
-        this.textBox1.Text = "Analizando...";
+        productivityChart.ShowRecalculating();
         using var bmp = ProcastiNope.Utils.ImageUtils.TakeScreenshot();
         var windowTitles = Utils.ExtractAppNames.GetWindowTitles();
         var b64 = ProcastiNope.Utils.ImageUtils.ConvertToBase64Jpg(bmp, quality: 10L);
         
-        // Save the screenshot to AppData directory before sending to Together
         var now = DateTime.UtcNow;
         var timestamp = now.ToString("yyyyMMdd_HHmmss");
         var screenshotFileName = $"screenshot_{timestamp}.jpg";
@@ -102,7 +84,8 @@ public partial class MainWindow : Form
         var result = await Utils.TogetherClient.AnalyzeScreenshotAsync(b64, windowTitles, _cfg.ApiKey, _cfg.Model);
         var nowIso = now.ToString("o");
         await _storage.AppendTextAsync("log.csv", $"\n{nowIso},{screenshotFileName},"+result.ToCsv());
-        this.textBox1.Text = result.ToString();
+        
+        ComputeStats();
     }
 
     private async Task SaveScreenshotFromBase64(string base64Data, string fileName)
@@ -111,7 +94,6 @@ public partial class MainWindow : Form
         
         try
         {
-            // Remove the data:image/jpeg;base64, prefix
             var base64String = base64Data.Substring(base64Data.IndexOf(',') + 1);
             var imageBytes = Convert.FromBase64String(base64String);
             
@@ -120,7 +102,6 @@ public partial class MainWindow : Form
         }
         catch (Exception ex)
         {
-            // Log error but don't break the flow
             System.Diagnostics.Debug.WriteLine($"Failed to save screenshot: {ex.Message}");
         }
     }
@@ -135,12 +116,10 @@ public partial class MainWindow : Form
             if (!File.Exists(logPath)) return;
 
             var rows = ActivityLogAnalyzer.AnalyzeFromCsv(logPath);
-            var recentEntries = GetRecentLogEntries(logPath, 45);
+            var recentEntries = GetRecentLogEntries(logPath, 30);
 
-            // Clear existing boxes
             productivityGrid.Controls.Clear();
 
-            // Create boxes for recent entries (most recent first)
             for (int i = 0; i < recentEntries.Count; i++)
             {
                 var entry = recentEntries[i];
@@ -220,7 +199,6 @@ public partial class MainWindow : Form
         box.FlatAppearance.BorderSize = 1;
         box.FlatAppearance.BorderColor = Color.DarkGray;
         
-        // Add tooltip showing basic info
         var tooltip = new ToolTip();
         var timeStr = entry.Time.ToString("HH:mm");
         var productivityStr = entry.Productive ? "Productive" : "Not Productive";
@@ -280,7 +258,7 @@ public partial class MainWindow : Form
     {
         if (_storage == null) return;
         var path = _storage.GetPath("log.csv");
-        this.textBox1.Text = path;
+        OpenLogsFolder();
     }
 
     private void InitializeTrayIcon()
@@ -296,6 +274,10 @@ public partial class MainWindow : Form
         var openItem = new ToolStripMenuItem("Open");
         openItem.Click += (s, e) => ShowMainWindow();
         _trayContextMenu.Items.Add(openItem);
+        
+        var screenshotItem = new ToolStripMenuItem("Take Screenshot");
+        screenshotItem.Click += async (s, e) => await TakeScreenshotFromTray();
+        _trayContextMenu.Items.Add(screenshotItem);
         
         var logsItem = new ToolStripMenuItem("See Logs");
         logsItem.Click += (s, e) => OpenLogsFolder();
@@ -315,7 +297,6 @@ public partial class MainWindow : Form
     {
         this.FormClosing += MainWindow_FormClosing;
         
-        // Start with window visible and normal
         this.WindowState = FormWindowState.Normal;
         this.ShowInTaskbar = true;
         this.Visible = true;
@@ -323,7 +304,6 @@ public partial class MainWindow : Form
 
     private void MainWindow_FormClosing(object? sender, FormClosingEventArgs e)
     {
-        // Only allow closing if we're explicitly shutting down
         if (e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
@@ -368,6 +348,13 @@ public partial class MainWindow : Form
         {
             MessageBox.Show($"Failed to open logs folder: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private async Task TakeScreenshotFromTray()
+    {
+        await TakeScreenshot();
+        ShowMainWindow();
+        UpdateProductivityGrid();
     }
 
     private void CloseApplication()

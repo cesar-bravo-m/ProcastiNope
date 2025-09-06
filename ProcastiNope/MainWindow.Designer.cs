@@ -35,7 +35,7 @@
         private void InitializeComponent()
         {
             button1 = new Button();
-            textBox1 = new TextBox();
+            productivityChart = new ProductivityChart();
             button3 = new Button();
             productivityGrid = new FlowLayoutPanel();
             SuspendLayout();
@@ -51,14 +51,13 @@
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
-            // textBox1
+            // productivityChart
             // 
-            textBox1.Location = new Point(117, 7);
-            textBox1.Margin = new Padding(2);
-            textBox1.Multiline = true;
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(806, 424);
-            textBox1.TabIndex = 4;
+            productivityChart.BackColor = SystemColors.Control;
+            productivityChart.Location = new Point(117, 7);
+            productivityChart.Name = "productivityChart";
+            productivityChart.Size = new Size(400, 370);
+            productivityChart.TabIndex = 4;
             // 
             // button3
             // 
@@ -72,33 +71,31 @@
             // 
             // productivityGrid
             // 
+            productivityGrid.FlowDirection = FlowDirection.TopDown;
             productivityGrid.Location = new Point(6, 61);
             productivityGrid.Name = "productivityGrid";
-            productivityGrid.Size = new Size(72, 360);
+            productivityGrid.Size = new Size(105, 240);
             productivityGrid.TabIndex = 9;
-            productivityGrid.FlowDirection = FlowDirection.TopDown;
-            productivityGrid.WrapContents = true;
             // 
             // MainWindow
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(934, 442);
+            ClientSize = new Size(600, 305);
             Controls.Add(productivityGrid);
             Controls.Add(button3);
-            Controls.Add(textBox1);
+            Controls.Add(productivityChart);
             Controls.Add(button1);
             Margin = new Padding(2);
             Name = "MainWindow";
             Text = "Form1";
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
         private Button button1;
-        private TextBox textBox1;
+        private ProductivityChart productivityChart;
         private Button button3;
         private FlowLayoutPanel productivityGrid;
     }

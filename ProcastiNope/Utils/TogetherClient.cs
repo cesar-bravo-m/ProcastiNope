@@ -146,7 +146,7 @@ $"Analyze this screenshot according to the system prompt. The opened windows are
 2. **Window Detection**: Tdentify and extract the title bars or other distinctive features of open windows to determine which program is active, regardless of how many monitors are being used. The input will also include a list of strings—each representing the title of a main window—separated by semicolons to help with this identification.
 3. **Activity Recognition**: Analyze the content within the main window to describe the user‛s current activity, such as browsing, typing, or viewing media.
 4. **Productivity Assessment**: Evaluate the user‛s activity against a set of predefined productivity criteria, such as engagement with work-related applications or avoidance of distracting content.
-5. **JSON Generation**: Compile the analysis results into a JSON object following the specified schema. If the MainProgram is a browser, return the current webpage (e.g. Reddit, Youtube, etc).
+5. **JSON Generation**: Compile the analysis results into a JSON object following the specified schema. If the MainProgram is a browser, return the current webpage (e.g. Reddit, Youtube, etc). If a videogame is open (e.g. Balatro, Battlefront, Fortnite, etc.), than ALWAYS set IsTheUserBeingProductive to false.
 
 # Output Format
 
