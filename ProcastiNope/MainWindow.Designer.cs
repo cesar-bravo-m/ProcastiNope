@@ -37,6 +37,7 @@
             button1 = new Button();
             textBox1 = new TextBox();
             button3 = new Button();
+            productivityGrid = new FlowLayoutPanel();
             SuspendLayout();
             // 
             // button1
@@ -69,11 +70,21 @@
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
             // 
+            // productivityGrid
+            // 
+            productivityGrid.Location = new Point(6, 61);
+            productivityGrid.Name = "productivityGrid";
+            productivityGrid.Size = new Size(72, 360);
+            productivityGrid.TabIndex = 9;
+            productivityGrid.FlowDirection = FlowDirection.TopDown;
+            productivityGrid.WrapContents = true;
+            // 
             // MainWindow
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(934, 442);
+            Controls.Add(productivityGrid);
             Controls.Add(button3);
             Controls.Add(textBox1);
             Controls.Add(button1);
@@ -89,5 +100,6 @@
         private Button button1;
         private TextBox textBox1;
         private Button button3;
+        private FlowLayoutPanel productivityGrid;
     }
 }

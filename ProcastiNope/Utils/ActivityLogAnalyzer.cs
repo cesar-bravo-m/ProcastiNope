@@ -12,6 +12,7 @@ namespace ProcastiNope.Utils;
 public sealed class UsageRow
 {
     public DateTimeOffset Time { get; set; }
+    public string ScreenshotFile { get; set; } = "";
     public string Program { get; set; } = "";
     public string Description { get; set; } = "";
     public string Category { get; set; } = "";
@@ -25,6 +26,10 @@ public static class ActivityLogAnalyzer
 
     public static UsageStats AnalyzeFromCsv(string csvPath)
     {
+        if (!File.Exists(csvPath))
+        {
+            File.WriteAllText(csvPath, string.Empty);
+        }
         using var reader = new StreamReader(csvPath);
 
         var config = new CsvConfiguration(CultureInfo.InvariantCulture)
@@ -49,18 +54,20 @@ public static class ActivityLogAnalyzer
                 continue;
 
             // optional string fields
-            TryGet(csv, 1, out string program);
-            TryGet(csv, 2, out string description);
-            TryGet(csv, 3, out string category);
+            TryGet(csv, 1, out string screenshotFile);
+            TryGet(csv, 2, out string program);
+            TryGet(csv, 3, out string description);
+            TryGet(csv, 4, out string category);
 
             // productive (optional; defaults to false if missing/invalid)
             bool productive = false;
-            if (TryGet(csv, 4, out string prodRaw))
+            if (TryGet(csv, 5, out string prodRaw))
                 productive = ParseBool(prodRaw);
 
             rows.Add(new UsageRow
             {
                 Time = time,
+                ScreenshotFile = screenshotFile ?? string.Empty,
                 Program = program ?? string.Empty,
                 Description = description ?? string.Empty,
                 Category = category ?? string.Empty,
