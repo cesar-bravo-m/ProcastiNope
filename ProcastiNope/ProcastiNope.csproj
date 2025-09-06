@@ -8,17 +8,23 @@
     <ImplicitUsings>enable</ImplicitUsings>
 	<ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
 	<EnableWindowsTargeting>true</EnableWindowsTargeting>
+	<ApplicationIcon>Assets\focus.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assets\miku.png" />
+    <None Remove="Assets\focus.ico" />
+    <None Remove="Assets\focus.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Assets\miku.png">
+    <Content Include="Assets\focus.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\focus.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="33.1.0" />

@@ -67,6 +67,9 @@ internal static class Program
         using var host = builder.Build();
         ApplicationConfiguration.Initialize();
         var main = host.Services.GetRequiredService<MainWindow>();
+        
+        // The MainWindow constructor already sets up the window to be hidden and in tray
+        // We still need to pass the main form to Application.Run to keep it as the main application context
         Application.Run(main);
     }
 }
