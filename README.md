@@ -3,7 +3,7 @@
 ProcastiNope is a **BYOK (Bring Your Own Key)** Windows app for tracking focus.  
 It monitors running processes, captures periodic screenshots, uses **Together.ai** for analysis, and logs results to a CSV file.  
 
-The goal: provide visibility into time spent productively vs. doomscrolling.
+**Download link**: [https://github.com/cesar-bravo-m/ProcastiNope/releases/tag/v1.0.0](https://github.com/cesar-bravo-m/ProcastiNope/releases/tag/v1.0.0)
 
 <img width="858" height="465" alt="image" src="https://github.com/user-attachments/assets/e026c1b6-568f-46ab-8b4d-c26451c502f2" />
 
