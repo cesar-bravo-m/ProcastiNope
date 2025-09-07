@@ -61,6 +61,7 @@ public partial class MainWindow : Form
             ComputeStats();
             UpdateProductivityGrid();
         }
+        CheckApiKeyConfiguration();
     }
     private async void Timer_Tick(object? sender, EventArgs e)
     {
@@ -113,18 +114,33 @@ public partial class MainWindow : Form
         try
         {
             var logPath = _storage.GetPath("log.csv");
-            if (!File.Exists(logPath)) return;
-
-            var rows = ActivityLogAnalyzer.AnalyzeFromCsv(logPath);
-            var recentEntries = GetRecentLogEntries(logPath, 30);
+            List<UsageRow> recentEntries;
+            
+            if (!File.Exists(logPath) || new FileInfo(logPath).Length == 0)
+            {
+                recentEntries = new List<UsageRow>();
+            }
+            else
+            {
+                var rows = ActivityLogAnalyzer.AnalyzeFromCsv(logPath);
+                recentEntries = GetRecentLogEntries(logPath, 30);
+            }
 
             productivityGrid.Controls.Clear();
 
-            for (int i = 0; i < recentEntries.Count; i++)
+            for (int i = 0; i < 30; i++)
             {
-                var entry = recentEntries[i];
-                var box = CreateProductivityBox(entry, i);
-                productivityGrid.Controls.Add(box);
+                if (i < recentEntries.Count)
+                {
+                    var entry = recentEntries[i];
+                    var box = CreateProductivityBox(entry, i);
+                    productivityGrid.Controls.Add(box);
+                }
+                else
+                {
+                    var placeholderBox = CreatePlaceholderBox(i);
+                    productivityGrid.Controls.Add(placeholderBox);
+                }
             }
         }
         catch (Exception ex)
@@ -202,9 +218,32 @@ public partial class MainWindow : Form
         var tooltip = new ToolTip();
         var timeStr = entry.Time.ToString("HH:mm");
         var productivityStr = entry.Productive ? "Productive" : "Not Productive";
-        tooltip.SetToolTip(box, $"{timeStr} - {productivityStr}\n{entry.Program}\n{entry.Description}");
+        tooltip.SetToolTip(box, $"Screenshot #{index + 1} of 30\n{timeStr} - {productivityStr}\n{entry.Program}\n{entry.Description}\n\nClick to view screenshot");
 
         box.Click += ProductivityBox_Click;
+        return box;
+    }
+
+    private Button CreatePlaceholderBox(int index)
+    {
+        var box = new Button
+        {
+            Size = new Size(22, 22),
+            Margin = new Padding(1, 1, 1, 1),
+            BackColor = Color.LightGray,
+            FlatStyle = FlatStyle.Flat,
+            Text = "",
+            Tag = null,
+            TabStop = false,
+            Enabled = true
+        };
+
+        box.FlatAppearance.BorderSize = 1;
+        box.FlatAppearance.BorderColor = Color.Gray;
+        
+        var tooltip = new ToolTip();
+        tooltip.SetToolTip(box, $"Screenshot #{index + 1} - Not available\n\nThis grid shows shortcuts to your last 30 screenshots.\n");
+
         return box;
     }
 
@@ -251,7 +290,9 @@ public partial class MainWindow : Form
     {
         if (_services == null) return;
         var f2 = _services.GetRequiredService<SettingsWindow>();
+        f2.DataCleared += OnDataCleared;
         f2.ShowDialog();
+        f2.DataCleared -= OnDataCleared;
         _timer.Interval = _cfg.Frequency * 60 * 1000;
     }
     private void button2_Click(object sender, EventArgs e)
@@ -365,6 +406,48 @@ public partial class MainWindow : Form
             _trayIcon.Dispose();
         }
         Application.Exit();
+    }
+
+    private void OnDataCleared(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (_storage == null) return;
+            
+            var logPath = _storage.GetPath("log.csv");
+            if (!File.Exists(logPath) || new FileInfo(logPath).Length == 0)
+            {
+                productivityChart.ClearStats();
+                productivityGrid.Controls.Clear();
+            }
+            else
+            {
+                ComputeStats();
+                UpdateProductivityGrid();
+            }
+        }
+        catch
+        {
+            productivityChart.ClearStats();
+            productivityGrid.Controls.Clear();
+        }
+    }
+
+    private void CheckApiKeyConfiguration()
+    {
+        if (string.IsNullOrWhiteSpace(_cfg.ApiKey))
+        {
+            var result = MessageBox.Show(
+                "No API key is configured.\n\nTo start using ProcastiNope, you need to configure your Together AI API key in the Settings.\n\nWould you like to open the Settings now?",
+                "API Key Required",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
+
+            if (result == DialogResult.Yes)
+            {
+                button3_Click(this, EventArgs.Empty);
+            }
+        }
     }
 
 }

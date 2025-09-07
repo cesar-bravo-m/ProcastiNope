@@ -39,7 +39,14 @@ public partial class ProductivityChart : UserControl
     public void ShowRecalculating()
     {
         _isRecalculating = true;
-        this.Invalidate(); // Trigger repaint
+        this.Invalidate();
+    }
+
+    public void ClearStats()
+    {
+        _stats = null;
+        _isRecalculating = false;
+        this.Invalidate();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -75,7 +82,7 @@ public partial class ProductivityChart : UserControl
         
         var size = g.MeasureString(text, font);
         var x = (this.Width - size.Width) / 2;
-        var y = (this.Height - size.Height) / 2;
+        var y = 0;
         
         g.DrawString(text, font, brush, x, y);
         
@@ -113,49 +120,39 @@ public partial class ProductivityChart : UserControl
         titleBrush.Dispose();
         
         var centerX = this.Width / 2;
-        var centerY = CircleSize / 2 + CircleMargin + 20; // Add space for title
+        var centerY = CircleSize / 2 + CircleMargin + 20;
         var radius = CircleSize / 2;
         
         var rect = new Rectangle(centerX - radius, centerY - radius, CircleSize, CircleSize);
         
-        // Calculate angles
-        var totalSeconds = _stats!.LastDayFocusTimeInSeconds + _stats.LastDayUnfocusTimeInSeconds;
-        if (totalSeconds == 0)
+        if (_stats.LastDayFocus == 0 && _stats.LastDayFocusTimeInSeconds == 0 && _stats.LastDayUnfocusTimeInSeconds == 0)
         {
-            // Draw empty circle
             using var grayBrush = new SolidBrush(Color.LightGray);
             g.FillEllipse(grayBrush, rect);
             return;
         }
         
-        var focusAngle = (float)(_stats.LastDayFocusTimeInSeconds * 360.0 / totalSeconds);
+        var focusAngle = (float)(_stats.LastDayFocus * 360.0);
         var unfocusAngle = 360f - focusAngle;
         
-        // Draw focused time (green)
-        using var focusBrush = new SolidBrush(Color.FromArgb(46, 204, 113)); // Nice green
+        using var focusBrush = new SolidBrush(Color.FromArgb(46, 204, 113));
         g.FillPie(focusBrush, rect, -90, focusAngle);
         
-        // Draw unfocused time (red)
-        using var unfocusBrush = new SolidBrush(Color.FromArgb(231, 76, 60)); // Nice red
+        using var unfocusBrush = new SolidBrush(Color.FromArgb(231, 76, 60));
         g.FillPie(unfocusBrush, rect, -90 + focusAngle, unfocusAngle);
         
-        // Draw border
         using var borderPen = new Pen(Color.White, 3);
         g.DrawEllipse(borderPen, rect);
-        
-        // Draw percentage in center
         var focusPercentage = Math.Round(_stats.LastDayFocus * 100, 1);
         var percentText = $"{focusPercentage}%";
         var percentFont = new Font("Segoe UI", 24, FontStyle.Bold);
-        var percentBrush = new SolidBrush(Color.FromArgb(52, 73, 94)); // Dark gray
+        var percentBrush = new SolidBrush(Color.FromArgb(52, 73, 94));
         
         var percentSize = g.MeasureString(percentText, percentFont);
         var percentX = centerX - percentSize.Width / 2;
         var percentY = centerY - percentSize.Height / 2;
         
         g.DrawString(percentText, percentFont, percentBrush, percentX, percentY);
-        
-        // Draw "Focus" label below percentage
         var labelFont = new Font("Segoe UI", 10);
         var labelText = "Focus";
         var labelSize = g.MeasureString(labelText, labelFont);
@@ -173,16 +170,14 @@ public partial class ProductivityChart : UserControl
     {
         if (_stats == null) return;
         
-        var y = CircleSize + CircleMargin * 2 + 30; // Add space for title
+        var y = CircleSize + CircleMargin * 2 + 30;
         var font = new Font("Segoe UI", 11, FontStyle.Bold);
         
-        // Focused time
         var focusTime = TimeSpan.FromSeconds(_stats.LastDayFocusTimeInSeconds);
         var focusText = $"Focused: {focusTime.Hours}h {focusTime.Minutes}m";
         var focusBrush = new SolidBrush(Color.FromArgb(46, 204, 113));
         g.DrawString(focusText, font, focusBrush, 20, y);
         
-        // Unfocused time
         var unfocusTime = TimeSpan.FromSeconds(_stats.LastDayUnfocusTimeInSeconds);
         var unfocusText = $"Unfocused: {unfocusTime.Hours}h {unfocusTime.Minutes}m";
         var unfocusBrush = new SolidBrush(Color.FromArgb(231, 76, 60));
@@ -198,15 +193,13 @@ public partial class ProductivityChart : UserControl
     {
         if (_stats == null || _stats.TopTimeWasters.Length == 0) return;
         
-        var y = CircleSize + CircleMargin * 2 + 60; // Add space for title
+        var y = CircleSize + CircleMargin * 2 + 60;
         var font = new Font("Segoe UI", 10);
         var brush = new SolidBrush(Color.FromArgb(52, 73, 94));
         
-        // Title
         var titleFont = new Font("Segoe UI", 11, FontStyle.Bold);
         g.DrawString("Top Time Wasters:", titleFont, brush, 20, y);
         
-        // List time wasters
         for (int i = 0; i < Math.Min(3, _stats.TopTimeWasters.Length); i++)
         {
             var wasterY = y + 25 + (i * 20);

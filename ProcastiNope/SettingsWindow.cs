@@ -11,6 +11,8 @@ namespace ProcastiNope;
 public partial class SettingsWindow : Form
 {
     private readonly Configuration _cfg;
+    
+    public event EventHandler? DataCleared;
 
     private sealed record ModelOption(string Id, string Display, int CostPerMillionCents, int AvgTokens);
 
@@ -165,6 +167,7 @@ public partial class SettingsWindow : Form
             }
 
             MessageBox.Show("All data has been cleared successfully.", "Data Cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DataCleared?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {

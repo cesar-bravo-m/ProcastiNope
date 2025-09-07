@@ -114,7 +114,15 @@ $"Analyze this screenshot according to the system prompt. The opened windows are
                     result.AppendLine(line);
                 }
             }
-            return ParseResponse(result.ToString());
+            try
+            {
+
+                return ParseResponse(result.ToString());
+            }
+            catch (Exception ex)
+            {
+                return new UsageRecord();
+            }
         }
 
         return new UsageRecord();

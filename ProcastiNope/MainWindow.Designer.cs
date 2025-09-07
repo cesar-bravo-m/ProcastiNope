@@ -56,7 +56,7 @@
             productivityChart.BackColor = SystemColors.Control;
             productivityChart.Location = new Point(117, 7);
             productivityChart.Name = "productivityChart";
-            productivityChart.Size = new Size(400, 370);
+            productivityChart.Size = new Size(471, 286);
             productivityChart.TabIndex = 4;
             // 
             // button3
@@ -72,16 +72,16 @@
             // productivityGrid
             // 
             productivityGrid.FlowDirection = FlowDirection.TopDown;
-            productivityGrid.Location = new Point(6, 61);
+            productivityGrid.Location = new Point(28, 61);
             productivityGrid.Name = "productivityGrid";
-            productivityGrid.Size = new Size(105, 240);
+            productivityGrid.Size = new Size(105, 154);
             productivityGrid.TabIndex = 9;
             // 
             // MainWindow
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(600, 305);
+            ClientSize = new Size(600, 252);
             Controls.Add(productivityGrid);
             Controls.Add(button3);
             Controls.Add(productivityChart);
